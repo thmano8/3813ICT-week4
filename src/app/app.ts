@@ -1,12 +1,19 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
+
+  constructor(private router: Router) {}
+
+  logout() {
+    localStorage.removeItem('user');
+    this.router.navigate(['/login']); 
+  }
   protected readonly title = signal('week4');
 }

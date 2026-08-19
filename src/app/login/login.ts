@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms'; //need this for html
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -9,32 +10,46 @@ import { Router } from '@angular/router';
   styleUrl: './login.css',
 })
 export class Login {
+
   email: string = "";
   password: string = "";
-  errorMessage: string ="";
+  errorMessage: string = "";
 
-  users = [
-        {email: "mira@example.com", password: "123"},
-        {email: "jason@example.com", password: "456"},
-        {email: "user@example.com", password: "789"},
+  constructor(
+    private router: Router,
+    private http: HttpClient
+  ) {}
 
-    ];
+  login() {
 
-    constructor (private router: Router) {}
-    login() {
+    const loginData = {
+      email: this.email,
+      password: this.password
+    };
 
-        const match= this.users.find 
-        (user => user.email === this.email && user.password === this.password);
+    this.http.post<any>(
+      'http://localhost:3000/api/auth',
+      loginData
+    ).subscribe(response => {
 
-        if (match) {
-          this.router.navigate(['/profile']);   
-        } else {
-            this.errorMessage = "Invalid email or password";
-        }   
+      if (response.valid) {
 
-    }
-    
-} 
-  
+        localStorage.setItem(
+          'user',
+          JSON.stringify(response)
+        );
+
+        this.router.navigate(['/profile']);
+
+      } else {
+
+        this.errorMessage = "Invalid email or password";
+
+      }
+
+    });
+
+  }
+}
 
 
